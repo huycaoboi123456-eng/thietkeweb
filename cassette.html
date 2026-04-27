@@ -1,0 +1,700 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Băng Cassette | RE-RECORD</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS chung -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ── Styles riêng cho trang Băng Cassette ── */
+
+    .page-wrap {
+      width: min(calc(100% - 32px), var(--max-width));
+      margin: 0 auto;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      margin: 24px 0 0;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .filter-cell {
+      position: relative;
+      border-right: 1px solid var(--line);
+    }
+
+    .filter-cell:nth-child(3) { border-right: none; }
+
+    .filter-cell input,
+    .filter-cell select {
+      width: 100%;
+      height: 50px;
+      padding: 0 36px 0 16px;
+      border: none;
+      background: transparent;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      outline: none;
+      transition: color var(--transition);
+    }
+
+    .filter-cell input::placeholder { color: var(--muted); opacity: 1; }
+
+    .filter-cell input:focus,
+    .filter-cell select:focus { color: var(--ink); outline: none; }
+
+    /* Mũi tên select */
+    .filter-cell.has-arrow::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-right: 1.5px solid var(--muted);
+      border-bottom: 1.5px solid var(--muted);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* Sort Bar */
+    .sort-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0 14px;
+      border-bottom: 1px solid var(--line);
+      margin-top: 8px;
+    }
+
+    .sort-left { display: flex; align-items: center; gap: 10px; }
+    .sort-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .sel-wrap { position: relative; }
+
+    .sel-wrap select {
+      height: 36px;
+      padding: 0 28px 0 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.5);
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--ink);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sel-wrap::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    .sort-right { display: flex; align-items: center; gap: 8px; }
+
+    /* Toggle view: grid / list */
+    .view-btns {
+      display: flex;
+      border: 1px solid var(--line);
+    }
+
+    .view-btn {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line);
+      cursor: pointer;
+      color: var(--muted);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .view-btn:last-child { border-right: none; }
+
+    .view-btn.is-active {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .view-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+    /* ── CATALOG GRID (5 cột) ── */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+    }
+
+    .catalog-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.42);
+      overflow: hidden;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition),
+                  box-shadow var(--transition);
+    }
+
+    .catalog-card:hover {
+      background: rgba(255, 255, 255, 0.82);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      z-index: 1;
+      position: relative;
+    }
+
+    .cimg-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper-strong);
+    }
+
+    .cimg-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .catalog-card:hover .cimg-wrap img {
+      transform: scale(1.06);
+    }
+
+    /* Info bên dưới ảnh */
+    .cinfo {
+      padding: 12px 13px 14px;
+    }
+
+    .cera {
+      margin: 0 0 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cname {
+      margin: 0 0 3px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .cartist {
+      margin: 0 0 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .cprice {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .catalog-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .catalog-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .filter-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-bar { grid-template-columns: 1fr; }
+      .filter-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .filter-cell:last-child {
+        border-bottom: none;
+      }
+      .sort-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sort-right {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <span class="logo-dot"></span>
+      re-record
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">TRANG CHỦ</a></li>
+      <li><a href="DiaThan.html">VINYL</a></li>
+      <li><a class="nav-active" href="cassette.html">CASSETTE</a></li>
+      <li><a href="forourcollectors.html">BLOG</a></li>
+    </ul>
+
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+      <p class="page-eyebrow">Kho băng</p>
+      <h1 class="page-title">CASSETTE</h1>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-cell">
+        <input type="text" id="song-search" placeholder="Bài hát / Album">
+      </div>
+      <div class="filter-cell">
+        <input type="text" id="search" placeholder="Nghệ sĩ">
+      </div>
+
+      <div class="filter-cell">
+        <input type="number" id="year" placeholder="Năm" min="1950" max="2026">
+      </div>
+
+    </div>
+
+    <!-- SORT BAR -->
+    <div class="sort-bar">
+      <div class="sort-left">
+        <span class="sort-label" id="result-count">— sản phẩm</span>
+      </div>
+
+      <div class="sort-right">
+        <span class="sort-label">Sắp xếp:</span>
+        <div class="sel-wrap">
+          <select id="sort2" onchange="applyFilters()">
+            <option value="">Mặc định</option>
+            <option value="asc">Giá tăng</option>
+            <option value="desc">Giá giảm</option>
+          </select>
+        </div>
+        <!-- Toggle grid / list view -->
+        <div class="view-btns">
+          <button class="view-btn is-active" title="Lưới" onclick="setView('grid', this)">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="1" width="6" height="6"/>
+              <rect x="9" y="1" width="6" height="6"/>
+              <rect x="1" y="9" width="6" height="6"/>
+              <rect x="9" y="9" width="6" height="6"/>
+            </svg>
+          </button>
+          <button class="view-btn" title="Danh sách" onclick="setView('list', this)">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="2"  width="14" height="3"/>
+              <rect x="1" y="7"  width="14" height="3"/>
+              <rect x="1" y="12" width="14" height="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOG GRID -->
+    <div class="catalog-grid" id="catalog">
+
+      <article class="catalog-card" data-genre="pop" data-era="2020s" data-stock="in" data-price="690000" data-pop="10">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/vi/0/03/Olivia_Rodrigo_-_Guts.png" alt="Guts" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2023</p>
+          <p class="cname">Guts</p>
+          <p class="cartist">Olivia Rodrigo</p>
+          <span class="cprice">690.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="indie" data-era="2020s" data-stock="in" data-price="610000" data-pop="9">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/vi/a/aa/Billie_Eilish_-_Hit_Me_Hard_and_Soft.png" alt="Hit Me Hard and Soft" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2024</p>
+          <p class="cname">Hit Me Hard and Soft</p>
+          <p class="cartist">Billie Eilish</p>
+          <span class="cprice">610.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="pop" data-era="2020s" data-stock="in" data-price="650000" data-pop="8">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/thumb/9/9f/Midnights_-_Taylor_Swift.png/250px-Midnights_-_Taylor_Swift.png" alt="Midnights" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2022</p>
+          <p class="cname">Midnights</p>
+          <p class="cartist">Taylor Swift</p>
+          <span class="cprice">650.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="pop" data-era="2020s" data-stock="in" data-price="690000" data-pop="10">
+        <div class="cimg-wrap">
+          <img src="https://media.pitchfork.com/photos/65dfd21824cf8305d775f0cd/master/w_1280%2Cc_limit/Charli-XCX-Brat.jpg" alt="brat" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2024</p>
+          <p class="cname">brat</p>
+          <p class="cartist">Charli XCX</p>
+          <span class="cprice">690.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="indie" data-era="2020s" data-stock="in" data-price="630000" data-pop="7">
+        <div class="cimg-wrap">
+          <img src="https://media.pitchfork.com/photos/64ff1676931354660ba71d8b/master/w_1280%2Cc_limit/Chappell-Roan-Princess.jpg" alt="The Rise and Fall of a Midwest Princess" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2024</p>
+          <p class="cname">The Rise and Fall of a Midwest Princess</p>
+          <p class="cartist">Chappell Roan</p>
+          <span class="cprice">630.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="pop" data-era="2020s" data-stock="in" data-price="550000" data-pop="8">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/7/7e/Ariana_Grande_-_Eternal_Sunshine.png" alt="Eternal Sunshine" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2024</p>
+          <p class="cname">Eternal Sunshine</p>
+          <p class="cartist">Ariana Grande</p>
+          <span class="cprice">550.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="world" data-era="80s" data-stock="in" data-price="850000" data-pop="7">
+        <div class="cimg-wrap">
+          <img src="https://i.scdn.co/image/ab67616d0000b273089511953028cbfeb095c593" alt="Addison" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2025</p>
+          <p class="cname">Addison</p>
+          <p class="cartist">Addison Rae</p>
+          <span class="cprice">850.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="classical" data-era="90s" data-stock="in" data-price="360000" data-pop="5">
+        <div class="cimg-wrap">
+          <img src="https://variety.com/wp-content/uploads/2025/06/albumcovertreatment-12-2.jpg?w=1000&h=562&crop=1" alt="Virgin" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2025</p>
+          <p class="cname">Virgin</p>
+          <p class="cartist">Lorde</p>
+          <span class="cprice">360.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="jazz" data-era="90s" data-stock="in" data-price="260000" data-pop="4">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/thumb/1/1a/Jennie_%E2%80%93_Ruby_%28The_Complete_Collection%29.png/250px-Jennie_%E2%80%93_Ruby_%28The_Complete_Collection%29.png" alt="Ruby" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2025</p>
+          <p class="cname">Ruby</p>
+          <p class="cartist">Jennie</p>
+          <span class="cprice">260.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="jazz" data-era="80s" data-stock="in" data-price="700000" data-pop="8">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/vi/8/80/Lorde_Melodrama.jpg" alt="Melodrama" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2017</p>
+          <p class="cname">Melodrama</p>
+          <p class="cartist">Lorde</p>
+          <span class="cprice">700.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="hip-hop" data-era="2000s" data-stock="in" data-price="750000" data-pop="6">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/vi/6/65/Album_RAY_OF_LIGHT.jpg" alt="Ray of Light" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">1998</p>
+          <p class="cname">Ray of Light</p>
+          <p class="cartist">Madonna</p>
+          <span class="cprice">750.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="rock" data-era="2020s" data-stock="in" data-price="480000" data-pop="5">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/d5/Sinead_Lion_Cobra_Original.jpg" alt="The Lion and the Cobra" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">1987</p>
+          <p class="cname">The Lion and the Cobra</p>
+          <p class="cartist">Sinéad O'Connor</p>
+          <span class="cprice">480.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="rock" data-era="2010s" data-stock="out" data-price="700000" data-pop="7">
+        <div class="cimg-wrap">
+          <img src="https://bizweb.dktcdn.net/100/411/628/products/artwork-440x440-c61bd615-9b36-44c2-9d12-1c56af118b7f-30a9fa4d-ad9e-409a-ade9-085fb9ec1430.jpg?v=1768051844747" alt="Night Time, My Time" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2013</p>
+          <p class="cname">Night Time, My Time</p>
+          <p class="cartist">Sky Ferreira</p>
+          <span class="cprice">700.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="world" data-era="80s" data-stock="out" data-price="230000" data-pop="3">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/3/3f/Katebushhoundsoflove.png" alt="Night Time, My Time" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">1985</p>
+          <p class="cname">Hounds Of Love</p>
+          <p class="cartist">Kate Bush</p>
+          <span class="cprice">230.000 ₫</span>
+        </div>
+      </article>
+
+      <article class="catalog-card" data-genre="hip-hop" data-era="2000s" data-stock="in" data-price="520000" data-pop="6">
+        <div class="cimg-wrap">
+          <img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4f/Lana_Del_Rey_-_Did_You_Know_That_There%27s_a_Tunnel_Under_Ocean_Blvd.png/250px-Lana_Del_Rey_-_Did_You_Know_That_There%27s_a_Tunnel_Under_Ocean_Blvd.png" alt="Like a Virgin" loading="lazy">
+        </div>
+        <div class="cinfo">
+          <p class="cera">2023</p>
+          <p class="cname">Did you know that there’s a tunnel under Ocean Blvd</p>
+          <p class="cartist">Lana Del Rey</p>
+          <span class="cprice">520.000 ₫</span>
+        </div>
+      </article>
+    </div><!-- /.catalog-grid -->
+
+  </div><!-- /.page-wrap -->
+
+  <!-- FOOTER -->
+  <div class="footer-bottom" style="margin-top: 48px; border-top: 1px solid var(--line);">
+    <nav class="footer-nav">
+      <a href="#">Chính sách bảo mật</a>
+      <a href="#">Điều khoản</a>
+      <a href="#">Giao hàng</a>
+      <a href="#">Đổi trả</a>
+    </nav>
+  </div>
+
+
+  <!-- JS chung -->
+  <script src="main.js"></script>
+  <script src="cart.js"></script>
+
+  <script>
+    /**
+     * cassette.js — Logic trang Băng Cassette
+     * Lọc theo thể loại, thập niên, tình trạng + sắp xếp
+     */
+
+    /* Áp dụng bộ lọc */
+    function applyFilters() {
+      const songSearch = document.getElementById('song-search').value.toLowerCase().trim();
+      const search = document.getElementById('search').value.toLowerCase().trim();
+      const year   = document.getElementById('year').value.trim();
+      const sort   = document.getElementById('sort2').value;
+
+      const grid  = document.getElementById('catalog');
+      const cards = Array.from(grid.querySelectorAll('.catalog-card'));
+
+      // Lọc: ẩn/hiện card
+      cards.forEach((c) => {
+        const song = c.querySelector('.cname').textContent.toLowerCase().trim();
+        const artist = c.querySelector('.cartist').textContent.toLowerCase().trim();
+        const releaseYear = c.querySelector('.cera').textContent.trim();
+        let show = true;
+        if (songSearch && !song.includes(songSearch)) show = false;
+        if (search && !artist.includes(search)) show = false;
+        if (year && releaseYear !== year) show = false;
+
+        c.style.display = show ? '' : 'none';
+
+        // Thêm animation khi hiện lại
+        if (show) {
+          c.style.opacity = '0';
+          c.style.transform = 'translateY(10px)';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              c.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+              c.style.opacity = '1';
+              c.style.transform = 'translateY(0)';
+            });
+          });
+        }
+      });
+
+      // Sắp xếp các card đang hiện
+      const visible = cards.filter((c) => c.style.display !== 'none');
+      document.getElementById('result-count').textContent = `${visible.length} sản phẩm`;
+
+      visible.sort((a, b) => {
+        if (sort === 'asc')  return +a.dataset.price - +b.dataset.price;
+        if (sort === 'desc') return +b.dataset.price - +a.dataset.price;
+        return 0;
+      }).forEach((c) => grid.appendChild(c));
+    }
+
+    document.getElementById('song-search').addEventListener('input', applyFilters);
+    document.getElementById('search').addEventListener('input', applyFilters);
+    document.getElementById('year').addEventListener('input', applyFilters);
+    document.getElementById('sort2').addEventListener('change', applyFilters);
+    window.addEventListener('DOMContentLoaded', applyFilters);
+
+    function attachCatalogLinks() {
+      const detailMap = {
+        "Guts|Olivia Rodrigo": "product-detail.html?slug=guts-olivia-rodrigo-cassette",
+        "Hit Me Hard and Soft|Billie Eilish": "product-detail.html?slug=hit-me-hard-and-soft-billie-eilish-cassette",
+        "Midnights|Taylor Swift": "product-detail.html?slug=midnights-taylor-swift-cassette",
+        "brat|Charli XCX": "product-detail.html?slug=brat-charli-xcx-cassette",
+        "The Rise and Fall of a Midwest Princess|Chappell Roan": "product-detail.html?slug=the-rise-and-fall-of-a-midwest-princess-chappell-roan-cassette",
+        "Eternal Sunshine|Ariana Grande": "product-detail.html?slug=eternal-sunshine-ariana-grande-cassette",
+        "Addison|Addison Rae": "product-detail.html?slug=addison-addison-rae-cassette",
+        "Virgin|Lorde": "product-detail.html?slug=virgin-lorde-cassette",
+        "Ruby|Jennie": "product-detail.html?slug=ruby-jennie-cassette",
+        "Melodrama|Lorde": "product-detail.html?slug=melodrama-lorde-cassette",
+        "Ray of Light|Madonna": "product-detail.html?slug=ray-of-light-madonna-cassette",
+        "The Lion and the Cobra|Sinéad O'Connor": "product-detail.html?slug=the-lion-and-the-cobra-sinead-oconnor-cassette",
+        "Night Time, My Time|Sky Ferreira": "product-detail.html?slug=night-time-my-time-sky-ferreira-cassette",
+        "Hounds Of Love|Kate Bush": "product-detail.html?slug=hounds-of-love-kate-bush-cassette",
+        "Did you know that there’s a tunnel under Ocean Blvd|Lana Del Rey": "product-detail.html?slug=did-you-know-that-theres-a-tunnel-under-ocean-blvd-lana-del-rey-cassette"
+      };
+
+      document.querySelectorAll('.catalog-card').forEach((card) => {
+        const title = card.querySelector('.cname')?.textContent.trim();
+        const artist = card.querySelector('.cartist')?.textContent.trim();
+        const href = detailMap[`${title}|${artist}`];
+        if (!href) return;
+        card.style.cursor = 'pointer';
+        card.setAttribute('role', 'link');
+        card.setAttribute('tabindex', '0');
+        card.onclick = () => { window.location.href = href; };
+        card.onkeydown = (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            window.location.href = href;
+          }
+        };
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', attachCatalogLinks);
+
+    /* Chuyển đổi chế độ xem: lưới ↔ danh sách */
+    function setView(mode, btn) {
+      // Toggle class active
+      document.querySelectorAll('.view-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      const grid = document.getElementById('catalog');
+
+      if (mode === 'list') {
+        // Chế độ danh sách: 2 cột, card ngang
+        grid.style.gridTemplateColumns = window.innerWidth <= 640 ? '1fr' : 'repeat(2, minmax(0, 1fr))';
+        grid.querySelectorAll('.catalog-card').forEach((c) => {
+          if (c.style.display === 'none') return;
+          c.style.display = 'grid';
+          c.style.gridTemplateColumns = '120px 1fr';
+        });
+        grid.querySelectorAll('.cimg-wrap').forEach((img) => {
+          img.style.borderRight  = '1px solid var(--line)';
+          img.style.borderBottom = 'none';
+          img.style.aspectRatio  = '';
+          img.style.height       = '100%';
+        });
+      } else {
+        // Chế độ lưới: reset về mặc định
+        grid.style.gridTemplateColumns = '';
+        grid.querySelectorAll('.catalog-card').forEach((c) => {
+          if (c.style.display === 'none') return;
+          c.style.display = '';
+          c.style.gridTemplateColumns = '';
+        });
+        grid.querySelectorAll('.cimg-wrap').forEach((img) => {
+          img.style.borderRight  = '';
+          img.style.borderBottom = '';
+          img.style.aspectRatio  = '';
+          img.style.height       = '';
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const activeBtn = document.querySelector('.view-btn.is-active');
+      if (activeBtn && activeBtn.title === 'Danh sách') {
+        setView('list', activeBtn);
+      }
+    });
+  </script>
+</body>
+</html>

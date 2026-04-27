@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đĩa Than | RE-RECORD</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS chung -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ── Styles riêng cho trang Đĩa Than ── */
+
+    /* Wrapper trang */
+    .page-wrap {
+      width: min(calc(100% - 32px), var(--max-width));
+      margin: 0 auto;
+    }
+
+    /* Filter bar — thiết kế gọn, có border */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 24px 0 0;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .filter-cell {
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--line);
+    }
+
+    .filter-cell:nth-child(3) { border-right: 0; }
+
+    .filter-cell input,
+    .filter-cell select {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .filter-cell input::placeholder { color: var(--muted); }
+    .filter-cell select { color: var(--muted); }
+
+    /* Mũi tên cho select */
+    .filter-cell.has-arrow {
+      position: relative;
+    }
+
+    .filter-cell.has-arrow::after {
+      content: "↓";
+      position: absolute;
+      right: 12px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      pointer-events: none;
+    }
+
+    /* Sort count bar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      margin-top: 0;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 0;
+    }
+
+    .sort-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sort-left,
+    .sort-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sel-wrap {
+      position: relative;
+    }
+
+    .sel-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 6px 28px 6px 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .sel-wrap::after {
+      content: "↓";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .view-btns {
+      display: flex;
+      border: 1px solid var(--line);
+    }
+
+    .view-btn {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line);
+      cursor: pointer;
+      color: var(--muted);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .view-btn:last-child { border-right: none; }
+
+    .view-btn.is-active {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .view-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    /* Product Grid — đồng bộ với layout cassette */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      margin-top: 0;
+    }
+
+    .product-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.42);
+      overflow: hidden;
+      transition: background var(--transition), transform var(--transition),
+                  box-shadow var(--transition);
+    }
+
+    .product-card:hover {
+      background: rgba(255, 255, 255, 0.82);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      z-index: 1;
+      position: relative;
+    }
+
+    .product-img {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: var(--paper-strong);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .product-card:hover .product-img img {
+      transform: scale(1.06);
+    }
+
+    .product-body { padding: 12px 13px 14px; }
+
+    .product-artist {
+      margin: 0 0 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .product-name {
+      margin: 0 0 3px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .product-year {
+      margin: 0 0 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .product-pricing {
+      padding-top: 2px;
+    }
+
+    .price-final {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    /* Actions */
+    .product-actions {
+      display: flex;
+      margin-top: 12px;
+    }
+
+    .product-actions .btn-primary {
+      width: 100%;
+      min-height: 38px;
+      font-size: 0.72rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .filter-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .filter-cell:last-child {
+        border-bottom: 0;
+      }
+      .sort-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sort-right {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <span class="logo-dot"></span>
+      re-record
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Trang Chủ</a></li>
+      <li><a class="nav-active" href="DiaThan.html">VINYL</a></li>
+      <li><a href="cassette.html">CASETTE</a></li>
+      <li><a href="forourcollectors.html">BLOG</a></li>
+    </ul>
+
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+      <p class="page-eyebrow">Kho đĩa</p>
+      <h1 class="page-title"> VINYL </h1>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+      <div class="filter-cell">
+        <input type="text" id="song-search" placeholder="Bài hát / Album">
+      </div>
+      <div class="filter-cell">
+        <input type="text" id="search" placeholder="Nghệ sĩ">
+      </div>
+
+      <div class="filter-cell">
+        <input type="number" id="year" placeholder="Năm" min="1950" max="2025">
+      </div>
+
+    </div>
+
+    <!-- SORT BAR -->
+    <div class="sort-bar">
+      <div class="sort-left">
+        <span class="sort-label" id="result-count">— sản phẩm</span>
+      </div>
+      <div class="sort-right">
+        <span class="sort-label">Sắp xếp:</span>
+        <div class="sel-wrap">
+          <select id="sort2" onchange="filterProducts()">
+            <option value="">Mặc định</option>
+            <option value="asc">Giá tăng</option>
+            <option value="desc">Giá giảm</option>
+          </select>
+        </div>
+        <div class="view-btns">
+          <button class="view-btn is-active" title="Lưới" onclick="setView('grid', this)">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="1" width="6" height="6"/>
+              <rect x="9" y="1" width="6" height="6"/>
+              <rect x="1" y="9" width="6" height="6"/>
+              <rect x="9" y="9" width="6" height="6"/>
+            </svg>
+          </button>
+          <button class="view-btn" title="Danh sách" onclick="setView('list', this)">
+            <svg viewBox="0 0 16 16">
+              <rect x="1" y="2" width="14" height="3"/>
+              <rect x="1" y="7" width="14" height="3"/>
+              <rect x="1" y="12" width="14" height="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID (render bằng JS) -->
+    <div class="product-grid" id="product-list"></div>
+
+  </div><!-- /.page-wrap -->
+
+
+  <!-- FOOTER -->
+  <div class="footer-bottom" style="margin-top: 48px; border-top: 1px solid var(--line);">
+    <nav class="footer-nav">
+      <a href="#">Chính sách bảo mật</a>
+      <a href="#">Điều khoản</a>
+      <a href="#">Giao hàng</a>
+      <a href="#">Đổi trả</a>
+    </nav>
+  </div>
+
+
+  <!-- CSS chung -->
+  <script src="main.js"></script>
+  <script src="cart.js"></script>
+
+  <script>
+    /**
+     * DiaThan.js — Trang Đĩa Than
+     * Logic: render sản phẩm và lọc
+     */
+
+    // ── Dữ liệu sản phẩm ──
+    const products = [
+      {
+        id: 1, name: "Virgin", artist: "Lorde",
+        year: 2025, price: 300000,
+        img: "https://bizweb.dktcdn.net/thumb/grande/100/411/628/products/thiet-ke-chua-co-ten-5-57a806a3-04be-4bf3-8a8d-33681517ac8f.png?v=1754294886833",
+        detailPage: "product-detail.html?slug=virgin-lorde"
+      },
+      {
+        id: 2, name: "Man Best Friend", artist: "Sabrina Carpenter",
+        year: 2025, price: 900000,
+        img: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSn7f-mgG1GeBHLz8kvCvHsKvN4Tl8EGQeJgRyJagr_SSqvu4tTNy_Ik3adPU9f7R4tDmUdrYUrr96gVOkjl3apWOFcnweaOEjXhw66_bniHORT8Dg7nZg1cGBKauTOcCXmfcFCaw&usqp=CAc ",
+        detailPage: "product-detail.html?slug=man-best-friend-sabrina-carpenter-vinyl"
+      },
+      {
+        id: 3, name: "I will always love you", artist: "Whitney Houston",
+        year: 1992, price: 250000,
+        img: "https://winylownia.pl/hpeciai/ed5562ae3721f6661b2e836288229a78/eng_pl_WHITNEY-HOUSTON-I-Will-Always-Love-You-The-Best-Of-Whitney-Houston-2LP-105247_1_1.webp",
+        detailPage: "product-detail.html?slug=i-will-always-love-you-whitney-houston-vinyl"
+      },
+      {
+        id: 4, name: "All I want for Christmas is you", artist: "Mariah Carey",
+        year: 1994, price: 580000,
+        img: "https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQgtceSNjLePrgC404A0B3RCC2v5G7FuLufVFVUUNG4zES8gcUQwcq_jwV93mWEYtNHbUjEWMdpJzkuZlhUQwN4gh2torau_pd8bNEirsyWH_a1eaONjo7n3Uo63F0ihW2E7gBrRhznDQ&usqp=CAc",
+        detailPage: "product-detail.html?slug=all-i-want-for-christmas-is-you-mariah-carey-vinyl"
+      },
+      {
+        id: 5, name: "Born to die", artist: "Lana Del Rey",
+        year: 2012, price: 750000,
+        img: "https://www.therecordhub.com/cdn/shop/products/DELREYLANABORNTODIE_2019-11-06_13-19-30_bTr0VECRyb_2048x.png?v=1595512147",
+        detailPage: "product-detail.html?slug=born-to-die-lana-del-rey-vinyl"
+      },
+      {
+        id: 6, name: "Can't Catch Me Now", artist: "Olivia Rodrigo",
+        year: 2023, price: 480000,
+        img: "https://external-preview.redd.it/olivia-rodrigo-cant-catch-me-now-etched-maroon-7-v0-aoXKdxrTkoIjGChGhGD--W4plzje1S6sbeBDjVwOX_U.jpg?width=640&crop=smart&auto=webp&s=84de274c462eb7d9ea0de119893f8c4a2153211b",
+        detailPage: "product-detail.html?slug=cant-catch-me-now-olivia-rodrigo-vinyl"},
+    ];
+
+    let currentView = "grid";
+
+    function formatPrice(value) {
+      return value.toLocaleString("vi-VN") + " ₫";
+    }
+
+    function renderProducts(list) {
+      const el = document.getElementById("product-list");
+      const resultCount = document.getElementById("result-count");
+
+      resultCount.textContent = `${list.length} sản phẩm`;
+
+      if (!list.length) {
+        el.innerHTML = `
+          <div style="grid-column:1/-1; padding:48px; color:var(--muted); text-align:center; font-style:italic; font-size:0.95rem;">
+            Không tìm thấy sản phẩm phù hợp.
+          </div>`;
+        return;
+      }
+
+      el.innerHTML = list.map((p, i) => `
+        <article class="product-card" style="animation-delay:${i * 0.07}s" ${p.detailPage ? `onclick="window.location.href='${p.detailPage}'" role="link" tabindex="0"` : ""}>
+          <div class="product-img">
+            <img src="${p.img.trim()}" alt="${p.name}" loading="lazy">
+          </div>
+          <div class="product-body">
+            <p class="product-year">${p.year}</p>
+            <p class="product-name">${p.name}</p>
+            <p class="product-artist">${p.artist}</p>
+            <div class="product-pricing">
+              <span class="price-final">${formatPrice(p.price)}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      applyViewMode();
+    }
+
+    function filterProducts() {
+      const songSearch = document.getElementById("song-search").value.toLowerCase().trim();
+      const search = document.getElementById("search").value.toLowerCase().trim();
+      const year = document.getElementById("year").value.trim();
+      const sort = document.getElementById("sort2").value;
+
+      const filtered = [...products]
+        .filter((p) =>
+          (!songSearch || p.name.toLowerCase().includes(songSearch)) &&
+          (!search || p.artist.toLowerCase().includes(search)) &&
+          (!year || String(p.year) === year)
+        )
+        .sort((a, b) => {
+          if (sort === "asc") return a.price - b.price;
+          if (sort === "desc") return b.price - a.price;
+          return 0;
+        });
+
+      renderProducts(filtered);
+    }
+
+    document.getElementById("song-search").addEventListener("input", filterProducts);
+    document.getElementById("search").addEventListener("input", filterProducts);
+    document.getElementById("year").addEventListener("input", filterProducts);
+    document.getElementById("sort2").addEventListener("change", filterProducts);
+
+    function applyViewMode() {
+      const grid = document.getElementById("product-list");
+      const cards = grid.querySelectorAll(".product-card");
+      const images = grid.querySelectorAll(".product-img");
+
+      if (currentView === "list") {
+        grid.style.gridTemplateColumns = window.innerWidth <= 640 ? "1fr" : "repeat(2, minmax(0, 1fr))";
+        cards.forEach((card) => {
+          card.style.display = "grid";
+          card.style.gridTemplateColumns = "120px 1fr";
+        });
+        images.forEach((img) => {
+          img.style.aspectRatio = "";
+          img.style.height = "100%";
+          img.style.borderRight = "1px solid var(--line)";
+          img.style.borderBottom = "none";
+        });
+      } else {
+        grid.style.gridTemplateColumns = "";
+        cards.forEach((card) => {
+          card.style.display = "";
+          card.style.gridTemplateColumns = "";
+        });
+        images.forEach((img) => {
+          img.style.aspectRatio = "";
+          img.style.height = "";
+          img.style.borderRight = "";
+          img.style.borderBottom = "";
+        });
+      }
+    }
+
+    function setView(mode, btn) {
+      currentView = mode;
+      document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+      applyViewMode();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      filterProducts();
+    });
+    window.addEventListener("resize", applyViewMode);
+  </script>
+</body>
+</html>

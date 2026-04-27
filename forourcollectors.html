@@ -1,0 +1,325 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | RE-RECORD</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .page-wrap {
+      width: min(calc(100% - 32px), var(--max-width));
+      margin: 0 auto;
+    }
+
+    .page-hero {
+      padding: 40px 0 30px;
+      border-bottom: 1px solid var(--line);
+      animation: fadeInUp 0.5s 0.1s ease both;
+    }
+
+    .page-subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 54ch;
+      line-height: 1.65;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      margin: 24px 0 0;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .filter-cell {
+      flex: 1;
+      position: relative;
+    }
+
+    .filter-cell input {
+      width: 100%;
+      height: 56px;
+      padding: 0 18px;
+      border: none;
+      background: transparent;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      outline: none;
+    }
+
+    .filter-cell input::placeholder {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+      margin-top: 0;
+    }
+
+    .news-card {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.42);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+
+    .news-card:hover {
+      background: rgba(255, 255, 255, 0.82);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      z-index: 1;
+      position: relative;
+    }
+
+    .card-img {
+      overflow: hidden;
+      background: var(--paper-strong);
+      border-bottom: 1px solid var(--line);
+      aspect-ratio: 4 / 3;
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .news-card:hover .card-img img {
+      transform: scale(1.05);
+    }
+
+    .card-body {
+      padding: 18px 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 8px;
+      margin-bottom: 10px;
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      align-self: flex-start;
+      transition: background var(--transition);
+    }
+
+    .card-tag-analysis { background: #1c1c1c; }
+    .card-tag-news { background: #0057ff; }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+      .news-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <span class="logo-dot"></span>
+      re-record
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">TRANG CHỦ</a></li>
+      <li><a href="DiaThan.html">VINYL</a></li>
+      <li><a href="cassette.html">CASSETTE</a></li>
+      <li><a class="nav-active" href="forourcollectors.html">BLOG</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrap">
+    <div class="page-hero">
+      <p class="page-eyebrow">Nơi tôi viết</p>
+      <h1 class="page-title">Blog</h1>
+      </p>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-cell">
+        <input
+          type="text"
+          id="search-filter"
+          placeholder="Tìm kiếm thông tin..."
+          oninput="filterArticles()"
+        >
+      </div>
+    </div>
+
+    <div class="news-grid" id="news-grid"></div>
+  </div>
+
+  <div class="footer-bottom">
+    <nav class="footer-nav">
+      <a href="#">Chính sách bảo mật</a>
+      <a href="#">Điều khoản</a>
+      <a href="#">Giao hàng</a>
+      <a href="#">Đổi trả</a>
+    </nav>
+  </div>
+
+  <script src="main.js"></script>
+  <script src="cart.js"></script>
+  <script>
+    const articles = [
+      {
+        tag: "Nhìn nhận và phân tích",
+        title: "Giải mã Renaissance: Khi Beyoncé tái định nghĩa không gian âm nhạc đương đại",
+        author: "Minh Tiến",
+        date: "22/04/2026",
+        imageUrl: "https://miro.medium.com/1*YZGOlFZMuxa37pVPnkp6jA.jpeg"
+      },
+      {
+        tag: "Nhìn nhận và phân tích",
+        title: "Sư tử và rắn hổ mang: Lời gào thét của tự do và bản sắc",
+        author: "Minh Tiến",
+        date: "21/04/2026",
+        imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyzHLw8n3biDD0aJCVvBVpeJ-RehgLHzAQJA&s"
+      },
+      {
+        tag: "News",
+        title: "Wildflower giúp Billie Eilish thắng lớn ở hạng mục Song of the Year tại Grammy",
+        author: "Thùy Dương",
+        date: "19/04/2026",
+        imageUrl: "https://www.rollingstone.com/wp-content/uploads/2026/02/grammys-song-of-the-year-billie-eilish.jpg?w=1581&h=1054&crop=1"
+      },
+      {
+        tag: "Nhìn nhận và phân tích",
+        title: "Kpop kết hợp với Latin? New Woman, nữ quyền và bài hát của thời đại mới với Lisa và Rosalia",
+        author: "Minh Tiến",
+        date: "23/04/2026",
+        imageUrl: "https://t.cmx-cdn.com/amnhac.net/files/chinguyen/2024/08/14/lisa-sap-comeback-voi-bai-hat-moi-new-woman-ft-rosalia-3-092819.jpg"
+      },
+      {
+        tag: "News",
+        title: "Album nhạc phim ĐỒI GIÓ HÚ của Charli XCX chính thức được ra mắt",
+        author: "Thùy Dương",
+        date: "14/04/2026",
+        imageUrl: "https://photo.znews.vn/w660/Uploaded/caxwpqdwp/2026_02_19/16d90ecbe65e680b3b09e1877ddc43d2.jpg"
+      },
+      {
+        tag: "News",
+        title: "Charli XCX và Billie Eilish gây bão với GUESS",
+        author: "Thùy Dương",
+        date: "18/04/2026",
+        imageUrl: "https://thethaovanhoa.mediacdn.vn/372676912336973824/2024/8/18/charli-xcx-17240235269051524832435-0-0-529-942-crop-1724023625169228748209.jpg"
+      }
+    ];
+
+    let filtered = [...articles];
+
+    const tagClass = {
+      "Nhìn nhận và phân tích": "card-tag-analysis",
+      News: "card-tag-news"
+    };
+
+    function filterArticles() {
+      const search = document.getElementById("search-filter").value.toLowerCase().trim();
+
+      filtered = articles.filter((article) =>
+        !search ||
+        article.title.toLowerCase().includes(search) ||
+        article.author.toLowerCase().includes(search) ||
+        article.tag.toLowerCase().includes(search) ||
+        article.date.toLowerCase().includes(search)
+      );
+
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("news-grid");
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; padding:48px; text-align:center; color:var(--muted); font-style:italic;">
+            Không tìm thấy bài viết phù hợp.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((article, index) => {
+        const currentTagClass = tagClass[article.tag] || "card-tag-news";
+
+        return `
+          <article class="news-card" style="animation: fadeInUp 0.4s ${index * 0.06}s ease both;">
+            <div class="card-img">
+              <img src="${article.imageUrl}" alt="${article.title}" loading="lazy">
+            </div>
+            <div class="card-body">
+              <span class="card-tag ${currentTagClass}">${article.tag}</span>
+              <p class="card-title">${article.title}</p>
+              <div class="card-meta">
+                <span>${article.author}</span>
+                <span>${article.date}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>

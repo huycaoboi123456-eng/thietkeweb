@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng | RE-RECORD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cart-page-wrap {
+      width: min(calc(100% - 32px), var(--max-width));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.75fr);
+      gap: 28px;
+      align-items: start;
+      margin-top: 28px;
+    }
+
+    .cart-list,
+    .cart-summary {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) auto;
+      gap: 18px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item-image {
+      aspect-ratio: 1 / 1;
+      background: var(--paper-strong);
+      overflow: hidden;
+    }
+
+    .cart-item-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cart-item-format,
+    .cart-item-artist {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .cart-item-format {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cart-item-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    .cart-item-price,
+    .cart-item-subtotal {
+      margin: 10px 0 0;
+      font-family: "Oswald", sans-serif;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 120px;
+    }
+
+    .cart-qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+    }
+
+    .cart-qty button,
+    .cart-remove {
+      border: none;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .cart-qty button {
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+    }
+
+    .cart-qty span {
+      min-width: 38px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .cart-remove {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .cart-summary {
+      padding: 22px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .cart-summary h2 {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .cart-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .cart-summary-row strong {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .cart-summary .btn-primary {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .cart-empty {
+      padding: 40px 24px;
+      text-align: center;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-summary {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cart-page-wrap {
+        width: min(calc(100% - 20px), var(--max-width));
+      }
+
+      .cart-item {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-item-controls {
+        align-items: flex-start;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <span class="logo-dot"></span>
+      re-record
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">TRANG CHỦ</a></li>
+      <li><a href="DiaThan.html">VINYL</a></li>
+      <li><a href="cassette.html">CASSETTE</a></li>
+      <li><a href="forourcollectors.html">BLOG</a></li>
+    </ul>
+  </nav>
+
+  <div class="cart-page-wrap">
+    <div class="page-hero">
+      <p class="page-eyebrow">Mua sắm</p>
+      <h1 class="page-title">Giỏ hàng</h1>
+    </div>
+
+    <div class="cart-layout">
+      <section class="cart-list" id="cart-page"></section>
+
+      <aside class="cart-summary">
+        <h2>Tổng đơn hàng</h2>
+        <div class="cart-summary-row">
+          <span>Tổng thanh toán</span>
+          <strong id="cart-total">0 ₫</strong>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <nav class="footer-nav">
+      <a href="#">Chính sách bảo mật</a>
+      <a href="#">Điều khoản</a>
+      <a href="#">Giao hàng</a>
+      <a href="#">Đổi trả</a>
+    </nav>
+  </div>
+
+  <script src="main.js"></script>
+  <script src="product-catalog.js"></script>
+  <script src="cart.js"></script>
+</body>
+</html>
